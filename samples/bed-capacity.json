@@ -1,0 +1,21 @@
+{
+  "format": "campus-timetable/capacity@1",
+  "dept": "BED",
+  "publishedAt": "2027-01-04T09:00:00.000Z",
+  "offers": [
+    {
+      "subject": "BE4T1",
+      "name": "Engineering Economics",
+      "windows": [
+        {
+          "name": "morning",
+          "sections": 3
+        },
+        {
+          "name": "afternoon",
+          "sections": 4
+        }
+      ]
+    }
+  ]
+}

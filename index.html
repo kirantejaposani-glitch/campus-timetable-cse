@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Computer Science and Engineering timetable desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Computer Science and Engineering (CSE): timetable desk</h1>
+    <p>For the Head of Department. Upload your Excel sheet, collect your staff's subject choices, ask other departments for common-subject staff, build the week, then approve it for the College Office. Nothing is locked without your approval.</p>
+  </header>
+  <main>
+    <section class="step" aria-labelledby="s1">
+      <h2 id="s1">1. Load your department's Excel sheet</h2>
+      <p class="small">Sheets: Sections, Subjects, Faculty, Rooms and Rules (your rule book). Subject codes are optional. Staff are codes like F01. A common subject names the department that teaches it under "Taught by". Remarks are kept as notes and never change a rule. The file is read in this browser only.</p>
+      <div class="row">
+        <label class="button" for="file-input">Upload Excel (.xlsx)</label>
+        <input id="file-input" type="file" accept=".xlsx" hidden>
+        <button id="load-sample" type="button" class="secondary">Load the sample sheet</button>
+        <a class="button secondary" href="samples/cse-department-sample.xlsx" download>Download the sample sheet</a>
+        <button id="download-template" type="button" class="secondary">Download a blank template</button>
+      </div>
+      <div id="import-result" aria-live="polite"></div>
+    </section>
+    <section class="step" aria-labelledby="s2">
+      <h2 id="s2">2. Rule book</h2>
+      <p class="small">From the Rules sheet. Change a number there and upload again; no code changes. "To confirm" marks values still being checked with the college.</p>
+      <div id="rules-result"></div>
+    </section>
+    <section class="step" aria-labelledby="s3">
+      <h2 id="s3">3. Subject options from your staff</h2>
+      <p class="small">Download the options sheet and share it with your staff (as Excel, or open it in Google Sheets). Each person writes 1, 2 or 3 under the subjects they want. Upload it back when it's filled.</p>
+      <div class="row">
+        <button id="download-options" type="button" class="secondary">Download the options sheet</button>
+        <label class="button" for="options-input">Upload the filled options sheet</label>
+        <input id="options-input" type="file" accept=".xlsx" hidden>
+      </div>
+      <div id="options-result" aria-live="polite"></div>
+    </section>
+    <section class="step" aria-labelledby="s4">
+      <h2 id="s4">4. Common subjects from other departments</h2>
+      <p class="small">Subjects your staff don't teach, such as one BEd teaches. Check what the owning department offers, make a request file, send it to that HOD, then upload their reply. Requests carry section numbers and time windows only, never names.</p>
+      <div class="row">
+        <label class="button secondary" for="capacity-input">Upload a capacity file</label>
+        <input id="capacity-input" type="file" accept=".json" hidden>
+        <button id="load-sample-capacity" type="button" class="secondary">Load the sample BEd capacity</button>
+        <label class="button" for="reply-input">Upload a reply file</label>
+        <input id="reply-input" type="file" accept=".json" hidden>
+        <button id="load-sample-reply" type="button" class="secondary">Load the sample request and BEd's reply</button>
+      </div>
+      <div id="needs-error" aria-live="polite"></div>
+      <div id="needs-result" aria-live="polite"></div>
+    </section>
+    <section class="step" aria-labelledby="s5">
+      <h2 id="s5">5. Allocate staff to subjects</h2>
+      <p class="small">From each person's choices, by plain code: everyone gets a subject, a theory and its lab in a section go to the same person, and nobody takes two subjects in one section. Workloads stay inside the rule book's minimum and maximum, and anyone under the minimum is listed. Yellow means it wasn't one of their choices, for you to review.</p>
+      <div class="row"><button id="allocate" type="button">Allocate staff</button></div>
+      <div id="allocation-result" class="scroll" aria-live="polite"></div>
+    </section>
+    <section class="step" aria-labelledby="s6">
+      <h2 id="s6">6. Requests from other departments</h2>
+      <p class="small">If your department teaches common subjects for others (from your Offers sheet): publish what you can take, load a request file, answer it from your staff's choices, and send the reply file back.</p>
+      <div class="row">
+        <button id="download-capacity" type="button" class="secondary">Download our capacity file</button>
+        <label class="button" for="request-input">Upload a request file</label>
+        <input id="request-input" type="file" accept=".json" hidden>
+        <button id="load-sample-request" type="button" class="secondary">Load the sample request</button>
+      </div>
+      <div id="incoming-error" aria-live="polite"></div>
+      <div id="incoming-result" aria-live="polite"></div>
+    </section>
+    <section class="step" aria-labelledby="s7">
+      <h2 id="s7">7. Fit with other departments (optional)</h2>
+      <p class="small">Loads the shared staff and labs other departments already booked, from the College Office, so this timetable avoids them.</p>
+      <div class="row">
+        <button id="load-snapshot" type="button" class="secondary">Load the college's shared bookings</button>
+        <label class="button secondary" for="bookings-input">Upload shared_pool.json</label>
+        <input id="bookings-input" type="file" accept=".json" hidden>
+      </div>
+      <div id="snapshot-result" aria-live="polite"></div>
+    </section>
+    <section class="step" aria-labelledby="s8">
+      <h2 id="s8">8. Build the timetable</h2>
+      <p class="small">Labs never cross lunch or repeat in the week, a subject never sits at the same time on too many days, electives run together, and every rule is checked separately before you can approve.</p>
+      <div class="row">
+        <button id="build" type="button">Build the timetable</button>
+        <label>Section <select id="section-pick"></select></label>
+        <button id="download-excel" type="button" class="secondary" disabled>Download timetable (Excel)</button>
+      </div>
+      <div id="timetable-result" aria-live="polite"></div>
+      <div id="timetable-grid" class="scroll"></div>
+    </section>
+    <section class="step" aria-labelledby="s9">
+      <h2 id="s9">9. Approve</h2>
+      <p class="small">Your decision. It locks this version and gives you a bundle with a fingerprint to send to the College Office. Page version: <span id="page-version">0</span>.</p>
+      <div class="row"><button id="approve" type="button">Approve and lock this timetable</button></div>
+      <div id="approve-result" aria-live="polite"></div>
+    </section>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the timetable assistant</h2>
+  <p>It can run each step for you, ask another department's assistant what staff it can offer, explain problems in plain words and record things like "F03 can't take Monday mornings". It uses only this page's tools, and you approve before anything is locked.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+
+  </main>
+  <footer>Open source. Sample data is dummy data. The assistant runs in your browser with the AI key you choose; your messages and this page's data go to that AI provider.</footer>
+</body>
+</html>

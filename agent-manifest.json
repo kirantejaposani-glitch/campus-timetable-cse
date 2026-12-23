@@ -1,0 +1,92 @@
+{
+  "brand": "Computer Science and Engineering Timetable Assistant",
+  "networks": [
+    {
+      "name": "cse_timetable",
+      "front_man": "dept_desk",
+      "hocon": "./cse_timetable.network.json",
+      "description": "Builds and checks the Computer Science and Engineering weekly timetable from the department's Excel sheet, and asks or answers other departments for common-subject staff; the HOD approves.",
+      "tags": [
+        "agentified-website",
+        "timetable"
+      ],
+      "sample_queries": [
+        "Load the sample sheet and tell me if anything in it needs fixing.",
+        "Allocate faculty and tell me how balanced the workload is.",
+        "F03 can't take Monday periods 1 and 2. Rebuild the timetable.",
+        "Which shared labs are already booked on Tuesday by other departments?",
+        "Approve and lock this timetable.",
+        "Send the timetable to the principal for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions. The scheduler asks the college's shared bookings and the departments in allowed_peers after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cse_timetable",
+    "front_man": "dept_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f4e79"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cse_timetable",
+        "front_man": "dept_desk",
+        "aliases": [
+          "cse_timetable",
+          "dept_desk"
+        ],
+        "url": "cse_timetable"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_department_state",
+      "load_sample_sheet",
+      "allocate_faculty",
+      "load_college_bookings",
+      "build_timetable",
+      "mark_faculty_unavailable",
+      "check_owner_offer",
+      "prepare_staff_request",
+      "load_sample_reply",
+      "get_capacity",
+      "load_sample_request",
+      "answer_staff_request",
+      "get_section_week",
+      "get_faculty_week",
+      "approve_department_timetable"
+    ]
+  }
+}

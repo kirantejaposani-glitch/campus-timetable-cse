@@ -1,0 +1,29 @@
+:root { --ns-primary: #1f4e79; --ns-accent: #2b6a3f; --ink: #1d232a; --muted: #5b6672; --line: #d6dce3; --bg: #f6f8fa; --bad: #a3271f; --warn: #8a5a00; --good: #2b6a3f; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+header.top { background: var(--ns-primary); color: #fff; padding: 1.2rem 1.5rem; }
+header.top h1 { margin: 0; font-size: 1.5rem; }
+header.top p { margin: .3rem 0 0; opacity: .9; }
+main { max-width: 1200px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+section.step { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0; }
+section.step h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .5rem 0; }
+button, .button { background: var(--ns-primary); color: #fff; border: 0; border-radius: 6px; padding: .5rem .9rem; font: inherit; cursor: pointer; }
+button.secondary { background: #e8eef4; color: var(--ns-primary); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.ok { color: var(--good); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; }
+ul.issues { margin: .4rem 0; padding-left: 1.2rem; max-height: 16rem; overflow: auto; }
+ul.issues li.error { color: var(--bad); }
+ul.issues li.warning { color: var(--warn); }
+ul.issues li.info { color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+table.list td, table.list th, table.grid td, table.grid th { border: 1px solid var(--line); padding: .3rem .45rem; vertical-align: top; text-align: left; }
+table.grid td.empty { background: #fafbfc; }
+table.grid caption { text-align: left; font-weight: 600; padding: .3rem 0; }
+.scroll { overflow: auto; max-height: 30rem; }
+.chip { display: inline-block; background: #e9f3ec; border-radius: 999px; padding: 0 .5rem; margin: .1rem; }
+.chip.not-chosen { background: #fff1d6; }
+tr.clashes td { background: #fdecea; }
+.small { color: var(--muted); font-size: .9rem; }
+footer { color: var(--muted); font-size: .85rem; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 2rem; }

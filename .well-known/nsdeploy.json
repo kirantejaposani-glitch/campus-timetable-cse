@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cse_timetable",
+      "front_man": "dept_desk",
+      "aliases": [
+        "cse_timetable",
+        "dept_desk"
+      ],
+      "url": "cse_timetable"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

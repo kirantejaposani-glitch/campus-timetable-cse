@@ -1,0 +1,393 @@
+{
+  "name": "Sample Engineering College (dummy data)",
+  "days": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+  ],
+  "periods": [
+    {
+      "n": 1,
+      "start": "09:30",
+      "end": "10:20"
+    },
+    {
+      "n": 2,
+      "start": "10:20",
+      "end": "11:10"
+    },
+    {
+      "n": 3,
+      "start": "11:20",
+      "end": "12:10"
+    },
+    {
+      "n": 4,
+      "start": "12:10",
+      "end": "13:00"
+    },
+    {
+      "n": 5,
+      "start": "13:40",
+      "end": "14:30"
+    },
+    {
+      "n": 6,
+      "start": "14:30",
+      "end": "15:20"
+    },
+    {
+      "n": 7,
+      "start": "15:20",
+      "end": "16:10"
+    }
+  ],
+  "lunchAfterPeriod": 4,
+  "windows": [
+    {
+      "name": "morning",
+      "periods": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "afternoon",
+      "periods": [
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "fixedSlots": [
+    {
+      "day": "Sat",
+      "periods": [
+        6,
+        7
+      ],
+      "label": "Sports and library"
+    },
+    {
+      "day": "Fri",
+      "periods": [
+        7
+      ],
+      "label": "Mentoring"
+    }
+  ],
+  "sharedRooms": [
+    {
+      "id": "L-PHY",
+      "type": "lab",
+      "capacity": 70,
+      "label": "Physics lab"
+    },
+    {
+      "id": "L-COMM",
+      "type": "lab",
+      "capacity": 70,
+      "label": "Communication skills lab"
+    },
+    {
+      "id": "L-QC1",
+      "type": "lab",
+      "capacity": 66,
+      "label": "Quantum computing lab 1"
+    },
+    {
+      "id": "L-QC2",
+      "type": "lab",
+      "capacity": 66,
+      "label": "Quantum computing lab 2"
+    }
+  ],
+  "sharedFaculty": [
+    {
+      "code": "SH01",
+      "dept": "S&H",
+      "designation": "Associate Professor",
+      "maxWeek": 24,
+      "maxTotal": 24,
+      "maxDay": 5,
+      "maxConsecutive": 3,
+      "unavailable": []
+    },
+    {
+      "code": "SH02",
+      "dept": "S&H",
+      "designation": "Associate Professor",
+      "maxWeek": 24,
+      "maxTotal": 24,
+      "maxDay": 5,
+      "maxConsecutive": 3,
+      "unavailable": []
+    },
+    {
+      "code": "SH03",
+      "dept": "S&H",
+      "designation": "Assistant Professor",
+      "maxWeek": 24,
+      "maxTotal": 24,
+      "maxDay": 5,
+      "maxConsecutive": 3,
+      "unavailable": []
+    },
+    {
+      "code": "SH04",
+      "dept": "S&H",
+      "designation": "Assistant Professor",
+      "maxWeek": 24,
+      "maxTotal": 24,
+      "maxDay": 5,
+      "maxConsecutive": 3,
+      "unavailable": []
+    },
+    {
+      "code": "SH05",
+      "dept": "S&H",
+      "designation": "Assistant Professor",
+      "maxWeek": 24,
+      "maxTotal": 24,
+      "maxDay": 5,
+      "maxConsecutive": 3,
+      "unavailable": []
+    },
+    {
+      "code": "EC01",
+      "dept": "ECE",
+      "designation": "Associate Professor",
+      "maxWeek": 24,
+      "maxTotal": 24,
+      "maxDay": 5,
+      "maxConsecutive": 3,
+      "unavailable": []
+    },
+    {
+      "code": "EC02",
+      "dept": "ECE",
+      "designation": "Assistant Professor",
+      "maxWeek": 24,
+      "maxTotal": 24,
+      "maxDay": 5,
+      "maxConsecutive": 3,
+      "unavailable": []
+    },
+    {
+      "code": "ME01",
+      "dept": "MECH",
+      "designation": "Assistant Professor",
+      "maxWeek": 24,
+      "maxTotal": 24,
+      "maxDay": 5,
+      "maxConsecutive": 3,
+      "unavailable": []
+    }
+  ],
+  "bedFaculty": [
+    {
+      "code": "B01",
+      "dept": "BED"
+    },
+    {
+      "code": "B02",
+      "dept": "BED"
+    },
+    {
+      "code": "B03",
+      "dept": "BED"
+    },
+    {
+      "code": "B04",
+      "dept": "BED"
+    },
+    {
+      "code": "B05",
+      "dept": "BED"
+    },
+    {
+      "code": "B06",
+      "dept": "BED"
+    },
+    {
+      "code": "B07",
+      "dept": "BED"
+    },
+    {
+      "code": "B08",
+      "dept": "BED"
+    },
+    {
+      "code": "B09",
+      "dept": "BED"
+    },
+    {
+      "code": "B10",
+      "dept": "BED"
+    },
+    {
+      "code": "B11",
+      "dept": "BED"
+    },
+    {
+      "code": "B12",
+      "dept": "BED"
+    },
+    {
+      "code": "B13",
+      "dept": "BED"
+    },
+    {
+      "code": "B14",
+      "dept": "BED"
+    },
+    {
+      "code": "B15",
+      "dept": "BED"
+    },
+    {
+      "code": "B16",
+      "dept": "BED"
+    },
+    {
+      "code": "B17",
+      "dept": "BED"
+    },
+    {
+      "code": "B18",
+      "dept": "BED"
+    },
+    {
+      "code": "B19",
+      "dept": "BED"
+    },
+    {
+      "code": "B20",
+      "dept": "BED"
+    },
+    {
+      "code": "B21",
+      "dept": "BED"
+    },
+    {
+      "code": "B22",
+      "dept": "BED"
+    },
+    {
+      "code": "B23",
+      "dept": "BED"
+    },
+    {
+      "code": "B24",
+      "dept": "BED"
+    },
+    {
+      "code": "B25",
+      "dept": "BED"
+    },
+    {
+      "code": "B26",
+      "dept": "BED"
+    },
+    {
+      "code": "B27",
+      "dept": "BED"
+    },
+    {
+      "code": "B28",
+      "dept": "BED"
+    }
+  ],
+  "sharedAssignments": [
+    {
+      "faculty": "SH01",
+      "subject": "SH4T1",
+      "section": "CSE-4A",
+      "batch": 1
+    },
+    {
+      "faculty": "EC01",
+      "subject": "EC4T1",
+      "section": "CSE-4A",
+      "batch": 1
+    },
+    {
+      "faculty": "SH02",
+      "subject": "SH4T1",
+      "section": "CSE-4B",
+      "batch": 1
+    },
+    {
+      "faculty": "EC02",
+      "subject": "EC4T1",
+      "section": "CSE-4B",
+      "batch": 1
+    },
+    {
+      "faculty": "SH03",
+      "subject": "SH4T1",
+      "section": "CSE-4C",
+      "batch": 1
+    },
+    {
+      "faculty": "EC01",
+      "subject": "EC4T1",
+      "section": "CSE-4C",
+      "batch": 1
+    },
+    {
+      "faculty": "SH04",
+      "subject": "SH4T1",
+      "section": "CSE-4D",
+      "batch": 1
+    },
+    {
+      "faculty": "EC02",
+      "subject": "EC4T1",
+      "section": "CSE-4D",
+      "batch": 1
+    },
+    {
+      "faculty": "SH05",
+      "subject": "SH4T1",
+      "section": "CSE-4E",
+      "batch": 1
+    },
+    {
+      "faculty": "EC01",
+      "subject": "EC4T1",
+      "section": "CSE-4E",
+      "batch": 1
+    },
+    {
+      "faculty": "EC02",
+      "subject": "EC4T2",
+      "section": "CSM-4A",
+      "batch": 1
+    },
+    {
+      "faculty": "ME01",
+      "subject": "ME4T1",
+      "section": "CSM-4A",
+      "batch": 1
+    },
+    {
+      "faculty": "EC01",
+      "subject": "EC4T2",
+      "section": "CSM-4B",
+      "batch": 1
+    },
+    {
+      "faculty": "ME01",
+      "subject": "ME4T1",
+      "section": "CSM-4B",
+      "batch": 1
+    }
+  ]
+}
