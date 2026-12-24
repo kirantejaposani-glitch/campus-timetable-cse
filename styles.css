@@ -27,3 +27,13 @@ table.grid caption { text-align: left; font-weight: 600; padding: .3rem 0; }
 tr.clashes td { background: #fdecea; }
 .small { color: var(--muted); font-size: .9rem; }
 footer { color: var(--muted); font-size: .85rem; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 2rem; }
+
+/* Email drafts and contacts */
+.draft { border: 1px solid #c9d6e3; border-radius: 6px; padding: 0.6rem 0.8rem; margin: 0.6rem 0; background: #f7fafc; }
+.draft-body { white-space: pre-wrap; word-break: break-all; font-size: 0.85rem; background: #fff; border: 1px solid #e2e8f0; padding: 0.5rem; max-height: 16rem; overflow: auto; }
+.contacts { margin: 0.5rem 0; }
+.contacts .row { align-items: center; }
+.contact-name { min-width: 16rem; }
+.contacts input { min-width: 16rem; padding: 0.3rem; }
+.banner { padding: 0.6rem 0.8rem; border-radius: 6px; background: #eef6ee; }
+.banner.bad { background: #fdeeee; }

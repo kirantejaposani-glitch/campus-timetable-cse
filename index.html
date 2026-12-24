@@ -17,6 +17,7 @@
     <p>For the Head of Department. Upload your Excel sheet, collect your staff's subject choices, ask other departments for common-subject staff, build the week, then approve it for the College Office. Nothing is locked without your approval.</p>
   </header>
   <main>
+    <div id="link-banner" aria-live="polite"></div>
     <section class="step" aria-labelledby="s1">
       <h2 id="s1">1. Load your department's Excel sheet</h2>
       <p class="small">Sheets: Sections, Subjects, Faculty, Rooms and Rules (your rule book). Subject codes are optional. Staff are codes like F01. A common subject names the department that teaches it under "Taught by". Remarks are kept as notes and never change a rule. The file is read in this browser only.</p>
@@ -46,7 +47,12 @@
     </section>
     <section class="step" aria-labelledby="s4">
       <h2 id="s4">4. Common subjects from other departments</h2>
-      <p class="small">Subjects your staff don't teach, such as one BEd teaches. Check what the owning department offers, make a request file, send it to that HOD, then upload their reply. Requests carry section numbers and time windows only, never names.</p>
+      <p class="small">Subjects your staff don't teach, such as one BEd teaches. Check what the owning department offers, then draft an email to that HOD: it carries a link that opens your request on their page. Their reply comes back the same way. Requests carry section numbers and time windows only, never names.</p>
+      <details class="contacts">
+        <summary>Department email addresses</summary>
+        <p class="small">Used only to fill in the "To" line of the emails you send yourself. Saved in this browser only.</p>
+        <div id="contacts-result"></div>
+      </details>
       <div class="row">
         <label class="button secondary" for="capacity-input">Upload a capacity file</label>
         <input id="capacity-input" type="file" accept=".json" hidden>
@@ -56,7 +62,9 @@
         <button id="load-sample-reply" type="button" class="secondary">Load the sample request and BEd's reply</button>
       </div>
       <div id="needs-error" aria-live="polite"></div>
+      <div id="link-result" aria-live="polite"></div>
       <div id="needs-result" aria-live="polite"></div>
+      <div id="request-email" aria-live="polite"></div>
     </section>
     <section class="step" aria-labelledby="s5">
       <h2 id="s5">5. Allocate staff to subjects</h2>
@@ -66,7 +74,7 @@
     </section>
     <section class="step" aria-labelledby="s6">
       <h2 id="s6">6. Requests from other departments</h2>
-      <p class="small">If your department teaches common subjects for others (from your Offers sheet): publish what you can take, load a request file, answer it from your staff's choices, and send the reply file back.</p>
+      <p class="small">If your department teaches common subjects for others (from your Offers sheet): open the link in the other HOD's email (or load their request file), answer it from your staff's choices, then draft the reply email.</p>
       <div class="row">
         <button id="download-capacity" type="button" class="secondary">Download our capacity file</button>
         <label class="button" for="request-input">Upload a request file</label>
@@ -75,6 +83,7 @@
       </div>
       <div id="incoming-error" aria-live="polite"></div>
       <div id="incoming-result" aria-live="polite"></div>
+      <div id="reply-email" aria-live="polite"></div>
     </section>
     <section class="step" aria-labelledby="s7">
       <h2 id="s7">7. Fit with other departments (optional)</h2>

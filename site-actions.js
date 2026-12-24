@@ -23,7 +23,7 @@ class SiteActions {
     });
     actions.register({
       name: "allocate_faculty",
-      description: "Allocate faculty to subjects and sections from their choices, by plain code: every faculty gets a subject, a theory and its lab in a section go to the same faculty, each lab gets a second faculty and each project a co-guide as shared duties, teaching stays within 18 a week and teaching plus shared duties within 25, workloads stay balanced, and nobody takes two subjects in one section. Clears any built timetable. Returns the allocation summary and the new version.",
+      description: "Allocate faculty to subjects and sections from their choices, by plain code: every faculty gets a subject, a theory and its lab in a section go to the same faculty, each lab gets a second faculty and each project a co-guide as shared duties, workloads stay inside the rule book's minimum and maximum (anyone under the minimum is listed), workloads stay balanced, and nobody takes two subjects in one section. Clears any built timetable. Returns the allocation summary and the new version.",
       effect: "write",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.allocateFaculty(),
@@ -65,7 +65,7 @@ class SiteActions {
     });
     actions.register({
       name: "prepare_staff_request",
-      description: "Make the staff request for one common subject to the department that teaches it, when the HOD asks. Give the plan from that department's answer (how many sections in each window, such as 3 in the morning and 2 in the afternoon); without a plan, the capacity file the HOD loaded is used. The request holds section numbers and windows only, never names. The HOD then downloads it and sends it. Returns the request ID.",
+      description: "Make the staff request for one common subject to the department that teaches it, when the HOD asks. Give the plan from that department's answer (how many sections in each window, such as 3 in the morning and 2 in the afternoon); without a plan, the capacity file the HOD loaded is used. The request holds section numbers and windows only, never names. Then ask the HOD whether to draft the email to that department (draft_department_email). Returns the request ID.",
       effect: "write",
       inputSchema: {
         type: "object", additionalProperties: false, required: ["owner"],
@@ -76,6 +76,33 @@ class SiteActions {
         },
       },
       execute: (args) => App.page.prepareRequest(args),
+    });
+    actions.register({
+      name: "draft_department_email",
+      description: "Draft an email to another department's HOD, only after the HOD said yes to drafting it in this conversation. what \"request\": the staff request made for a common subject, to the department that teaches it. what \"reply\": the answer to a request this department received, back to the department that asked. The email carries a link that opens the request or reply on the other department's page. It is only a draft shown on the page with Open in Gmail and Open in email app: the HOD checks it and sends it from their own mail. Nothing is sent by this tool. Returns the To address (or that none is saved), the subject and the text.",
+      effect: "write",
+      inputSchema: {
+        type: "object", additionalProperties: false, required: ["what"],
+        properties: {
+          what: { type: "string", enum: ["request", "reply"] },
+          dept: { type: "string", minLength: 2, maxLength: 12, description: "Optional: the other department's code, such as BED or CSE." },
+          requestId: { type: "string", minLength: 3, maxLength: 80, description: "Optional: the request ID, when there is more than one." },
+        },
+      },
+      execute: (args) => App.page.draftEmail(args),
+    });
+    actions.register({
+      name: "set_department_email",
+      description: "Save another department HOD's email address in this browser, when the HOD gives it. It only fills the To line of emails the HOD sends themselves. An empty email removes it.",
+      effect: "write",
+      inputSchema: {
+        type: "object", additionalProperties: false, required: ["dept", "email"],
+        properties: {
+          dept: { type: "string", minLength: 2, maxLength: 12, description: "The department's code, such as BED." },
+          email: { type: "string", maxLength: 120 },
+        },
+      },
+      execute: (args) => App.page.setDepartmentEmail(args),
     });
     actions.register({
       name: "load_sample_reply",

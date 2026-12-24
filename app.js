@@ -4,6 +4,7 @@ import {
   allocate, solve, checkTimetable, makeBundle, readXlsx, writeXlsx, importWorkbook, templateSheets, timetableSheets, prepareDept, repairTimetable, canonicalJsonHash,
   RULES, optionsSheet, readOptions, commonNeeds, matchCapacity, makeRequest, verifyRequest, verifyReply, applyReplies, makeCapacity, answerRequest, windowsOf, FORMATS,
 } from "./core/index.js";
+import { fileLink, readFileLink, emailDraft } from "./core/links.js";
 import { SITE } from "./site-config.js";
 import { $, el, replace, download, gridTable, issueList } from "./ui.js";
 
@@ -12,7 +13,22 @@ const fresh = () => ({
   violations: null, snapshot: null, snapshotInfo: null, approved: null, college: null, changeLog: [],
   // Staff requests this department sent (common subjects), and those it received (as an owner).
   requests: [], capacities: {}, incoming: [], ledger: {},
+  // Email drafts on the page, and replies that arrived by link before the sheet was loaded.
+  drafts: {}, pendingReplies: [],
 });
+
+// The browser's own storage: department email addresses and the requests this HOD sent, so a
+// reply that arrives days later by link still finds its request. Nothing here leaves the browser.
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(globalThis.localStorage?.getItem(key) ?? "null") ?? fallback; } catch { return fallback; }
+  },
+  set(key, value) {
+    try { globalThis.localStorage?.setItem(key, JSON.stringify(value)); } catch { /* storage off: the page still works this visit */ }
+  },
+};
+const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+const countWindows = (sections) => Object.entries(sections.reduce((m, x) => ({ ...m, [x.window]: (m[x.window] ?? 0) + 1 }), {})).map(([w, n]) => `${n} in the ${w}`).join(", ");
 
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const readJsonFile = async (file) => {
@@ -42,12 +58,14 @@ class DeptPage {
   async useWorkbook(sheets, sourceName) {
     await this.loadCollege();
     const report = importWorkbook(sheets, { dept: SITE.dept, name: SITE.name });
-    this.s = { ...fresh(), college: this.s.college, snapshot: this.s.snapshot, snapshotInfo: this.s.snapshotInfo, version: this.s.version + 1 };
+    const keep = { incoming: this.s.incoming, pendingReplies: this.s.pendingReplies, drafts: { reply: this.s.drafts.reply } };
+    this.s = { ...fresh(), ...keep, college: this.s.college, snapshot: this.s.snapshot, snapshotInfo: this.s.snapshotInfo, version: this.s.version + 1 };
     this.s.report = report;
     this.s.source = sourceName;
     this.s.dept = report.ok ? report.dept : null;
+    const linked = await this.restoreRequests();
     this.render();
-    return this.importSummary();
+    return { ...this.importSummary(), ...(linked.length ? { repliesAdded: linked } : {}) };
   }
 
   async importFile(file) {
@@ -56,6 +74,7 @@ class DeptPage {
   }
 
   async loadSample() {
+    this.useSampleContacts();
     const res = await fetch(new URL(`./samples/${SITE.sample}`, import.meta.url));
     const sheets = await readXlsx(new Uint8Array(await res.arrayBuffer()));
     return this.useWorkbook(sheets, `${SITE.sample} (sample with dummy data)`);
@@ -229,9 +248,10 @@ class DeptPage {
     if (asked > need.sections.length) return { ok: false, reason: `The plan covers ${asked} sections, but ${need.sections.length} need ${need.name}.`, field: "plan" };
     const { request, localMap } = await makeRequest({ from: SITE.dept, need, plan: use });
     this.s.requests = this.s.requests.filter((r) => !(r.owner === owner && r.subject === need.subject && !r.reply)).concat([{ owner, subject: need.subject, request, localMap, reply: null }]);
+    this.saveRequests();
     this.s.version++;
     this.render();
-    return { ok: true, version: this.s.version, requestId: request.requestId, subject: need.name, sections: asked, of: need.sections.length, windows: use, next: `Press "Download request file" and send it to ${owner}'s HOD.` };
+    return { ok: true, version: this.s.version, requestId: request.requestId, subject: need.name, sections: asked, of: need.sections.length, windows: use, next: `Ask the HOD whether to draft the email to ${owner}'s HOD (draft_department_email). The HOD sends it from their own mail.` };
   }
 
   downloadRequest(requestId) {
@@ -270,6 +290,144 @@ class DeptPage {
     return results.length ? { ok: results.every((r) => r.ok), results } : { ok: false, reason: "No sample reply fits what this department still needs." };
   }
 
+  // ---------- emails between departments: drafted here, sent by the HOD from their own mail ----------
+  contacts() {
+    return store.get(`ct-contacts-${SITE.dept}`, {});
+  }
+
+  otherDepartments() {
+    return Object.entries(SITE.deptNames ?? {}).filter(([code]) => code !== SITE.dept).map(([code, name]) => ({ code, name, email: this.contacts()[code] ?? null }));
+  }
+
+  setDepartmentEmail({ dept, email }) {
+    const code = String(dept ?? "").trim().toUpperCase();
+    const others = this.otherDepartments().map((d) => d.code);
+    if (!others.includes(code)) return { ok: false, reason: `Name one of: ${others.join(", ")}.`, field: "dept" };
+    const value = String(email ?? "").trim();
+    if (value && !EMAIL.test(value)) return { ok: false, reason: "That doesn't look like an email address.", field: "email" };
+    const all = this.contacts();
+    if (value) all[code] = value; else delete all[code];
+    store.set(`ct-contacts-${SITE.dept}`, all);
+    this.render();
+    return { ok: true, dept: code, email: value || null };
+  }
+
+  // The sample sheet fills made-up addresses (".example" never delivers) where none are saved.
+  useSampleContacts() {
+    const all = this.contacts();
+    for (const d of this.otherDepartments()) if (!all[d.code] && SITE.sampleContacts?.[d.code]) all[d.code] = SITE.sampleContacts[d.code];
+    store.set(`ct-contacts-${SITE.dept}`, all);
+  }
+
+  saveRequests() {
+    store.set(`ct-requests-${SITE.dept}`, this.s.requests.map(({ owner, subject, request, localMap }) => ({ owner, subject, request, localMap })));
+  }
+
+  // After a sheet loads: bring back requests sent from it, then add any reply that came by link.
+  async restoreRequests() {
+    if (!this.s.dept) return [];
+    const needs = commonNeeds(this.s.dept, this.s.college);
+    for (const saved of store.get(`ct-requests-${SITE.dept}`, [])) {
+      const need = needs.find((n) => n.owner === saved.owner && n.subject === saved.subject);
+      const fits = need && Object.values(saved.localMap ?? {}).every((sec) => need.sections.includes(sec));
+      if (fits && !this.s.requests.some((r) => r.request.requestId === saved.request.requestId)) this.s.requests.push({ ...saved, reply: null });
+    }
+    const added = [];
+    const waiting = [];
+    for (const reply of this.s.pendingReplies) {
+      const r = await this.acceptReply(reply, "the link in the email");
+      if (r.ok) added.push({ from: r.from, subject: r.subject, staffLent: r.staffLent }); else waiting.push(reply);
+    }
+    this.s.pendingReplies = waiting;
+    return added;
+  }
+
+  // A reply that arrived by link: used now if its request is on the page, otherwise kept until
+  // the sheet it was sent from is loaded.
+  async receiveReply(reply) {
+    if (reply?.format !== FORMATS.reply) return { ok: false, reason: "That link doesn't hold a staff reply." };
+    if (this.s.dept && this.s.requests.some((r) => r.request.requestId === reply.requestId)) return this.acceptReply(reply, "the link in the email");
+    const saved = store.get(`ct-requests-${SITE.dept}`, []).some((r) => r.request.requestId === reply.requestId);
+    if (!saved) return { ok: false, reason: `This reply answers request ${reply.requestId}, which wasn't sent from this browser. Open the link on the computer the request was sent from, or upload the reply file there.` };
+    this.s.pendingReplies = this.s.pendingReplies.filter((x) => x.requestId !== reply.requestId).concat([reply]);
+    this.render();
+    return { ok: true, waiting: true, from: reply.from, next: "Load your department's sheet (the one the request was sent from); the reply's staff are added then." };
+  }
+
+  async openFromLink() {
+    if (typeof location === "undefined" || !location.hash) return null;
+    const got = await readFileLink(location.hash);
+    if (!got) return null;
+    history.replaceState(null, "", location.pathname + location.search);
+    if (!got.file) return this.showBanner({ ok: false, reason: "That link is damaged or cut short. Ask for the email again, or use the attached file." });
+    const r = got.kind === "request" ? await this.acceptIncoming(got.file, "The link in the email") : await this.receiveReply(got.file);
+    return this.showBanner(r, got.kind);
+  }
+
+  showBanner(r, kind) {
+    const text = !r.ok ? r.reason
+      : kind === "request" ? `${r.from} asks for ${r.subject} staff (${r.sections} section(s)). Load your department's sheet in step 1, then answer it in step 6.`
+      : r.waiting ? `A reply from ${r.from} is here. Load your department's sheet in step 1 and its staff are added.`
+      : `${r.from}'s reply is in: ${r.staffLent} staff for ${r.subject}. Allocate and build again.`;
+    replace("#link-banner", el("p", { class: r.ok ? "ok banner" : "bad banner" }, text));
+    return r;
+  }
+
+  // what: "request" (to the department that teaches a common subject) or "reply" (back to the
+  // department that asked). Only drafts: the HOD sends it from their own mail, or doesn't.
+  async draftEmail({ what, dept, requestId }) {
+    const code = dept ? String(dept).trim().toUpperCase() : null;
+    const ourName = SITE.name;
+    if (what === "reply") {
+      const x = this.s.incoming.find((i) => i.reply && (requestId ? i.request.requestId === requestId : !code || i.request.from === code));
+      if (!x) return { ok: false, reason: "Answer the request first; then the reply email can be drafted.", field: "requestId" };
+      const to = x.request.from;
+      const site = SITE.siteUrls?.[to];
+      const link = site ? await fileLink(site, "reply", x.reply) : null;
+      const given = x.reply.assignments.length;
+      const open = (x.reply.unstaffed ?? []).length;
+      const body = [`Dear ${SITE.deptNames?.[to] ?? to} HOD,`, "",
+        `${ourName} can give staff for ${x.request.subject.name}: ${given} of ${x.request.sections.length} section(s) have staff${open ? `, ${open} still open` : ""}.`, "",
+        link ? `Please open this link. It adds the staff to your timetable page:\n${link}` : `The reply file is attached (${x.request.requestId}.reply.json). Please upload it on your timetable page, in step 4.`, "",
+        `The reply has staff codes and free periods only. Request ID: ${x.request.requestId}.`, "", "Thank you,", `HOD, ${ourName}`].join("\n");
+      return this.keepDraft("reply", { toDept: to, requestId: x.request.requestId, needsFile: !link, ...emailDraft({ to: this.contacts()[to] ?? "", subject: `Staff for ${x.request.subject.name} from ${SITE.dept} (${x.request.requestId})`, body }) });
+    }
+    const r = this.s.requests.find((q) => !q.reply && (requestId ? q.request.requestId === requestId : !code || q.owner === code));
+    if (!r) return { ok: false, reason: "Make the request first (Check what the department offers, then Make request); then the email can be drafted.", field: "dept" };
+    const to = r.owner;
+    const site = SITE.siteUrls?.[to];
+    const link = site ? await fileLink(site, "request", r.request) : null;
+    const body = [`Dear ${SITE.deptNames?.[to] ?? to} HOD,`, "",
+      `${ourName} needs staff for ${r.request.subject.name}: ${r.request.sections.length} section(s), ${r.request.periodsPerSection} periods a week each (${countWindows(r.request.sections)}).`, "",
+      link ? `Please open this link. It shows the request on your timetable page, where you can answer it from your staff's choices:\n${link}` : `The request file is attached (${r.request.requestId}.request.json). Please load it on your timetable page, in step 6, and answer it.`, "",
+      `The request has section numbers and time windows only, no names. Request ID: ${r.request.requestId}.`, "", "Thank you,", `HOD, ${ourName}`].join("\n");
+    return this.keepDraft("request", { toDept: to, requestId: r.request.requestId, needsFile: !link, ...emailDraft({ to: this.contacts()[to] ?? "", subject: `Staff request from ${SITE.dept}: ${r.request.subject.name}, ${r.request.sections.length} section(s) (${r.request.requestId})`, body }) });
+  }
+
+  keepDraft(kind, d) {
+    this.s.drafts[kind] = d;
+    this.render();
+    return { ok: true, to: d.to || null, toDepartment: d.toDept, missingEmail: !d.to, subject: d.subject, body: d.body, attachFile: d.needsFile,
+      next: `The draft is on the page with "Open in Gmail" and "Open in email app". The HOD checks it and sends it from their own mail; nothing has been sent.${d.to ? "" : ` There's no saved address for ${d.toDept}: ask the HOD for it (set_department_email), or they can type it in the email.`}${d.needsFile ? " This department's site address isn't set, so the HOD also attaches the downloaded file." : ""}` };
+  }
+
+  emailBox(kind) {
+    const d = this.s.drafts[kind];
+    if (!d) return null;
+    const file = () => (kind === "request" ? this.downloadRequest(d.requestId) : this.downloadReply(d.requestId));
+    const copy = () => navigator.clipboard?.writeText(`To: ${d.to}\nSubject: ${d.subject}\n\n${d.body}`);
+    return el("div", { class: "draft" },
+      el("p", {}, el("strong", {}, `Draft email to ${SITE.deptNames?.[d.toDept] ?? d.toDept}`), ". Nothing is sent until you send it from your own mail."),
+      el("p", { class: "small" }, `To: ${d.to || "(no address saved: add it under Department email addresses, or type it in the email)"}`),
+      el("p", { class: "small" }, `Subject: ${d.subject}`),
+      el("pre", { class: "draft-body" }, d.body),
+      el("div", { class: "row" },
+        el("a", { class: "button", href: d.gmail, target: "_blank", rel: "noopener" }, "Open in Gmail"),
+        el("a", { class: "button secondary", href: d.mailto }, "Open in email app"),
+        el("button", { type: "button", class: "secondary", onclick: copy }, "Copy the email"),
+        d.needsFile ? el("button", { type: "button", class: "secondary", onclick: file }, "Download the file to attach") : null));
+  }
+
   // ---------- staff requests from other departments (this department owns common subjects) ----------
   getCapacity() {
     if (!this.s.dept) return { ok: false, reason: "This department's sheet isn't loaded on the page." };
@@ -291,7 +449,7 @@ class DeptPage {
     this.s.incoming = this.s.incoming.filter((x) => x.request.requestId !== request.requestId).concat([{ request, reply: null, source }]);
     this.s.version++;
     this.render();
-    return { ok: true, version: this.s.version, requestId: request.requestId, from: request.from, subject: request.subject.name, sections: request.sections.length, periodsPerSection: request.periodsPerSection, next: "Answer it: staff are picked from those who chose this subject, then the lightest load." };
+    return { ok: true, version: this.s.version, requestId: request.requestId, from: request.from, subject: request.subject.name, sections: request.sections.length, periodsPerSection: request.periodsPerSection, next: this.s.dept ? "Answer it: staff are picked from those who chose this subject, then the lightest load." : "Load this department's sheet first, then answer it." };
   }
 
   async importRequestFile(file) {
@@ -312,7 +470,7 @@ class DeptPage {
     this.s.ledger = answer.ledger;
     this.s.version++;
     this.render();
-    return { ok: true, version: this.s.version, requestId: entry.request.requestId, to: entry.request.from, staffGiven: answer.reply.assignments.map((a) => a.staff), fromTheirChoices: answer.chosen, unstaffed: answer.reply.unstaffed, next: `Press "Download reply file" and send it to ${entry.request.from}'s HOD.` };
+    return { ok: true, version: this.s.version, requestId: entry.request.requestId, to: entry.request.from, staffGiven: answer.reply.assignments.map((a) => a.staff), fromTheirChoices: answer.chosen, unstaffed: answer.reply.unstaffed, next: `Ask the HOD whether to draft the reply email to ${entry.request.from}'s HOD (draft_department_email with what "reply"). The HOD sends it from their own mail.` };
   }
 
   downloadReply(requestId) {
@@ -440,6 +598,9 @@ class DeptPage {
       commonSubjects: this.needsSummary(),
       requestsFromOtherDepartments: this.incomingSummary(),
       shortage: this.s.allocation?.shortage ?? null,
+      departmentEmails: this.otherDepartments().map((d) => ({ dept: d.code, name: d.name, emailSaved: Boolean(d.email) })),
+      repliesWaitingForSheet: this.s.pendingReplies.map((x) => x.from),
+      emailDrafts: Object.fromEntries(Object.entries(this.s.drafts).filter(([, d]) => d).map(([k, d]) => [k, { to: d.to || null, toDepartment: d.toDept, subject: d.subject }])),
     };
   }
 
@@ -507,7 +668,8 @@ class DeptPage {
           el("button", { type: "button", class: "secondary", onclick: () => this.checkOffer({ owner: n.owner }).then((r) => { if (!r.ok) replace("#needs-error", el("p", { class: "bad" }, r.reason)); }) }, `Check what ${n.owner} offers`),
           " ",
           el("button", { type: "button", class: "secondary", onclick: () => this.prepareRequest({ owner: n.owner, subject: n.subject }).then((r) => { if (!r.ok) replace("#needs-error", el("p", { class: "bad" }, r.reason)); }) }, "Make request file"),
-          n.request ? [" ", el("button", { type: "button", onclick: () => this.downloadRequest(n.request.requestId) }, "Download request file")] : null))),
+          n.request ? [" ", el("button", { type: "button", onclick: () => this.draftEmail({ what: "request", requestId: n.request.requestId }) }, `Draft email to ${n.owner}`),
+            " ", el("button", { type: "button", class: "secondary", onclick: () => this.downloadRequest(n.request.requestId) }, "Download request file")] : null))),
         needs.answered.length ? el("p", { class: "ok" }, `Answered: ${needs.answered.map((x) => `${x.subject} from ${x.owner} (${x.staff} staff)`).join(", ")}.`) : null]
       : el("p", {}, "Load the sheet first."));
 
@@ -516,9 +678,19 @@ class DeptPage {
     replace("#incoming-result", [
       el("p", { class: "small" }, offers.length ? `This department offers: ${[...new Set(offers.map((o) => o.name))].join(", ")} (${offers.map((o) => `${o.sections} section(s) ${o.window}`).join(", ")}).` : "This department offers no common subjects to others."),
       inc.length ? el("ul", { class: "issues" }, inc.map((x) => el("li", {}, `${x.from} asks for ${x.subject}, ${x.sections} section(s). `,
-        x.answered ? [`Answered with ${x.staffGiven} staff. `, el("button", { type: "button", onclick: () => this.downloadReply(x.requestId) }, "Download reply file")]
+        x.answered ? [`Answered with ${x.staffGiven} staff. `, el("button", { type: "button", onclick: () => this.draftEmail({ what: "reply", requestId: x.requestId }) }, `Draft reply email to ${x.from}`),
+          " ", el("button", { type: "button", class: "secondary", onclick: () => this.downloadReply(x.requestId) }, "Download reply file")]
           : el("button", { type: "button", onclick: () => this.answerIncoming({ requestId: x.requestId }) }, "Answer this request")))) : null,
     ]);
+
+    replace("#request-email", this.emailBox("request"));
+    replace("#reply-email", this.emailBox("reply"));
+    replace("#contacts-result", el("div", {}, this.otherDepartments().map((d) => {
+      const input = el("input", { type: "email", value: d.email ?? "", placeholder: "hod@your-college.edu", "aria-label": `${d.name} email` });
+      return el("div", { class: "row" }, el("span", { class: "contact-name" }, d.name), input,
+        el("button", { type: "button", class: "secondary", onclick: () => { const r = this.setDepartmentEmail({ dept: d.code, email: input.value }); if (!r.ok) replace("#needs-error", el("p", { class: "bad" }, r.reason)); } }, "Save"));
+    })));
+    if (s.pendingReplies.length && !s.dept) replace("#link-banner", el("p", { class: "ok banner" }, `A reply from ${s.pendingReplies.map((x) => x.from).join(", ")} is waiting. Load your department's sheet in step 1 and its staff are added.`));
 
     const a = s.allocation;
     replace("#allocation-result", a
@@ -609,7 +781,8 @@ class DeptPage {
       const lines = Object.entries(check.details).map(([k, v]) => `${k}: ${v}`).join("\n");
       if (window.confirm(`Approve and lock this timetable?\n\n${lines}\n\nAfter this, changes need a new approval.`)) await this.approveDraft({ expectedVersion: this.s.version });
     });
-    this.loadCollege().then(() => this.render());
+    this.loadCollege().then(() => this.render()).then(() => this.openFromLink());
+    window.addEventListener("hashchange", () => this.openFromLink());
   }
 }
 

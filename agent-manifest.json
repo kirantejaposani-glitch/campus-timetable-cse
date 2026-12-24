@@ -84,6 +84,8 @@
       "get_capacity",
       "load_sample_request",
       "answer_staff_request",
+      "draft_department_email",
+      "set_department_email",
       "get_section_week",
       "get_faculty_week",
       "approve_department_timetable"
