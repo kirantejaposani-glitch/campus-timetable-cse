@@ -6,7 +6,7 @@
   "createdAt": "2027-01-04T10:00:00.000Z",
   "subject": {
     "code": "BE 4T1",
-    "name": "Engineering Economics"
+    "name": "English for Engineers"
   },
   "periodsPerSection": 3,
   "sections": [
@@ -31,5 +31,5 @@
       "window": "afternoon"
     }
   ],
-  "fingerprint": "9e59d24833cd0bae0b7f28e71e2fedc01c0d585c1950a7f41f9759bf39d54f6f"
+  "fingerprint": "418431b6eca698ba223e53bed7dcb2addd49d2db446fb107790d558f8af7d2a0"
 }

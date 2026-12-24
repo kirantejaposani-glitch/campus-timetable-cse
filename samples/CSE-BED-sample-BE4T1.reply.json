@@ -1,13 +1,13 @@
 {
   "format": "campus-timetable/staff-reply@1",
   "requestId": "CSE-BED-sample-BE4T1",
-  "requestFingerprint": "9e59d24833cd0bae0b7f28e71e2fedc01c0d585c1950a7f41f9759bf39d54f6f",
+  "requestFingerprint": "418431b6eca698ba223e53bed7dcb2addd49d2db446fb107790d558f8af7d2a0",
   "from": "BED",
   "to": "CSE",
   "createdAt": "2027-01-04T11:00:00.000Z",
   "subject": {
     "code": "BE 4T1",
-    "name": "Engineering Economics"
+    "name": "English for Engineers"
   },
   "assignments": [
     {
@@ -144,5 +144,5 @@
     }
   ],
   "unstaffed": [],
-  "fingerprint": "60dcaf3c4118f1289911fcb2c53d9eea075ff98f430ec963d1efee9c4bf01f92"
+  "fingerprint": "f4949271b7d448fe757e030c502ca4862003e8ae71bc00c077cbd1aee9fae9b8"
 }
