@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "cse_timetable"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
