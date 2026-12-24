@@ -667,7 +667,7 @@ class DeptPage {
           n.request ? `Request ${n.request.requestId}: ${n.request.status}. ` : "",
           el("button", { type: "button", class: "secondary", onclick: () => this.checkOffer({ owner: n.owner }).then((r) => { if (!r.ok) replace("#needs-error", el("p", { class: "bad" }, r.reason)); }) }, `Check what ${n.owner} offers`),
           " ",
-          el("button", { type: "button", class: "secondary", onclick: () => this.prepareRequest({ owner: n.owner, subject: n.subject }).then((r) => { if (!r.ok) replace("#needs-error", el("p", { class: "bad" }, r.reason)); }) }, "Make request file"),
+          el("button", { type: "button", class: "secondary", onclick: () => this.prepareRequest({ owner: n.owner, subject: n.subject }).then((r) => { if (!r.ok) replace("#needs-error", el("p", { class: "bad" }, r.reason)); }) }, "Make the request"),
           n.request ? [" ", el("button", { type: "button", onclick: () => this.draftEmail({ what: "request", requestId: n.request.requestId }) }, `Draft email to ${n.owner}`),
             " ", el("button", { type: "button", class: "secondary", onclick: () => this.downloadRequest(n.request.requestId) }, "Download request file")] : null))),
         needs.answered.length ? el("p", { class: "ok" }, `Answered: ${needs.answered.map((x) => `${x.subject} from ${x.owner} (${x.staff} staff)`).join(", ")}.`) : null]
